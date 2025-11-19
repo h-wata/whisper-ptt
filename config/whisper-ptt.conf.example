@@ -1,0 +1,75 @@
+# whisper-ptt Configuration File
+# Copy this file to ~/.config/whisper-ptt/whisper-ptt.conf and edit as needed
+
+# ============================================================================
+# Whisper.cpp Settings
+# ============================================================================
+
+# Path to whisper.cpp directory (containing build/bin/whisper-cli)
+WHISPER_DIR="$HOME/work/whisper.cpp"
+
+# Path to whisper model file
+# Available models: tiny, base, small, medium, large
+# Download from: https://github.com/ggml-org/whisper.cpp/tree/master/models
+WHISPER_MODEL="$WHISPER_DIR/models/ggml-medium.bin"
+
+# Language for transcription (ja=Japanese, en=English, etc.)
+WHISPER_LANGUAGE="ja"
+
+# Number of threads to use for processing
+# Recommended: match your CPU core count (with hyperthreading, use logical cores)
+# Default: 4
+WHISPER_THREADS="12"
+
+# ============================================================================
+# Audio Recording Settings
+# ============================================================================
+
+# Audio input device for arecord
+# Use "arecord -L" to list available devices
+# Common values: "pulse", "default", "hw:0,0"
+AUDIO_DEVICE="pulse"
+
+# Audio format settings (matching whisper.cpp requirements)
+AUDIO_FORMAT="S16_LE"      # Signed 16-bit Little Endian
+AUDIO_RATE="16000"         # 16kHz sample rate
+AUDIO_CHANNELS="1"         # Mono
+
+# ============================================================================
+# File Paths
+# ============================================================================
+
+# Temporary file for raw PCM audio
+RAW_FILE="/tmp/voice_input.raw"
+
+# Temporary file for WAV audio (converted from RAW)
+WAV_FILE="/tmp/voice_input.wav"
+
+# PID file to track recording process
+PIDFILE="/tmp/voice_record_pid"
+
+# Active window ID file (to restore focus after transcription)
+ACTIVE_WIN_FILE="/tmp/voice_active_window"
+
+# Status file for i3blocks display
+STATUS_FILE="$HOME/.config/i3blocks/voice_status"
+
+# ============================================================================
+# Input Automation Settings
+# ============================================================================
+
+# xdotool typing delay in milliseconds
+# Lower = faster typing, but may cause issues with some applications
+XDOTOOL_DELAY="40"
+
+# ============================================================================
+# Status Display Messages
+# ============================================================================
+
+# Format: "Text|Color" (color in hex format #RRGGBB)
+STATUS_RECORDING="🎤 Recording...|#ff4444"
+STATUS_CONVERTING="🧠 Converting...|#ffaa00"
+STATUS_PROCESSING="🧠 Processing...|#ffaa00"
+STATUS_TYPING="✏️ Typing...|#33aaff"
+STATUS_DONE="✔️ Done|#44dd44"
+STATUS_IDLE="Idle|#ffffff"

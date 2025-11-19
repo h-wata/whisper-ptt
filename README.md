@@ -1,0 +1,388 @@
+# whisper-ptt
+
+Push-to-Talk voice input system using Whisper.cpp for Linux + i3 window manager.
+
+## Features
+
+- **Push-to-Talk (PTT)** - Press a key to record, release to transcribe
+- **GPU-accelerated** - Uses whisper.cpp with CUDA for fast transcription
+- **Real-time status** - Visual feedback in i3blocks status bar
+- **Auto-typing** - Recognized text is automatically typed into the active window
+- **Smart focus** - Remembers and restores the window active when PTT was pressed
+- **Modifier key handling** - Automatically clears modifier keys (like Mod) before typing
+- **Configurable** - Easy customization via config file
+- **Multilingual** - Supports all languages supported by OpenAI Whisper
+
+## Demo
+
+Press and hold `Mod+S` → Speak → Release → Text appears automatically
+
+Status bar shows: 🎤 Recording... → 🧠 Processing... → ✏️ Typing... → ✔️ Done
+
+## Requirements
+
+### System Requirements
+
+- Linux with i3 window manager
+- NVIDIA GPU (for CUDA acceleration, optional but recommended)
+- Microphone
+
+### Dependencies
+
+```bash
+# Audio tools
+sudo apt install alsa-utils ffmpeg
+
+# X11 automation
+sudo apt install xdotool
+
+# Optional: CUDA support for GPU acceleration
+sudo apt install nvidia-cuda-toolkit
+```
+
+### whisper.cpp Installation
+
+You need to build whisper.cpp with CUDA support:
+
+```bash
+cd ~/work  # or your preferred directory
+git clone https://github.com/ggml-org/whisper.cpp.git
+cd whisper.cpp
+
+# Build with CUDA support (recommended)
+make GGML_CUDA=1
+
+# Or build CPU-only version
+# make
+
+# Download a model (medium recommended for Japanese)
+bash models/download-ggml-model.sh medium
+
+# Test the installation
+./build/bin/whisper-cli -m models/ggml-medium.bin -f samples/jfk.wav
+```
+
+For detailed whisper.cpp installation instructions, see: https://github.com/ggml-org/whisper.cpp
+
+## Installation
+
+### 1. Clone this repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/whisper-ptt.git
+cd whisper-ptt
+```
+
+### 2. Install scripts
+
+Copy scripts to a directory in your PATH (e.g., `~/bin/`):
+
+```bash
+# Create bin directory if it doesn't exist
+mkdir -p ~/bin
+
+# Copy scripts
+cp linux-i3/whisper-ptt-start.sh ~/bin/
+cp linux-i3/whisper-ptt-stop.sh ~/bin/
+chmod +x ~/bin/whisper-ptt-*.sh
+
+# Copy i3blocks script
+mkdir -p ~/.config/i3blocks
+cp linux-i3/voice_status_block.sh ~/.config/i3blocks/
+chmod +x ~/.config/i3blocks/voice_status_block.sh
+```
+
+### 3. Configure whisper-ptt
+
+```bash
+# Create config directory
+mkdir -p ~/.config/whisper-ptt
+
+# Copy and edit configuration
+cp config/whisper-ptt.conf.example ~/.config/whisper-ptt/whisper-ptt.conf
+nano ~/.config/whisper-ptt/whisper-ptt.conf
+```
+
+**Important settings to customize:**
+
+```bash
+# Path to whisper.cpp directory
+WHISPER_DIR="$HOME/work/whisper.cpp"
+
+# Path to whisper model
+WHISPER_MODEL="$WHISPER_DIR/models/ggml-medium.bin"
+
+# Language (ja=Japanese, en=English, etc.)
+WHISPER_LANGUAGE="ja"
+
+# Number of threads (match your CPU core count)
+WHISPER_THREADS="12"
+
+# Audio device (use "arecord -L" to list devices)
+AUDIO_DEVICE="pulse"
+```
+
+### 4. Configure i3
+
+Add keybindings to `~/.config/i3/config`:
+
+```bash
+# Push-to-Talk voice input (Mod+S)
+bindsym $mod+s exec --no-startup-id ~/bin/whisper-ptt-start.sh
+bindsym --release $mod+s exec --no-startup-id ~/bin/whisper-ptt-stop.sh
+```
+
+Reload i3 configuration:
+```bash
+$mod+Shift+R
+```
+
+### 5. Configure i3blocks
+
+Add status block to `~/.config/i3blocks/config`:
+
+```bash
+[voice_status]
+command=~/.config/i3blocks/voice_status_block.sh
+interval=1
+```
+
+Restart i3blocks or reload i3:
+```bash
+$mod+Shift+R
+```
+
+## Usage
+
+### Basic Usage
+
+1. **Press and hold** `Mod+S` (or your configured PTT key)
+2. **Speak** your message into the microphone
+3. **Release** the key when done
+4. Wait for transcription to complete
+5. Text will be automatically typed into the active window
+
+### Status Indicators
+
+The i3blocks status bar shows the current state:
+
+| Status | Color | Description |
+|--------|-------|-------------|
+| 🎤 Recording... | Red | Microphone is recording |
+| 🧠 Converting... | Orange | Converting audio format |
+| 🧠 Processing... | Orange | Running speech recognition |
+| ✏️ Typing... | Blue | Typing recognized text |
+| ✔️ Done | Green | Completed successfully |
+| Idle | White | Ready for next input |
+
+## Configuration
+
+### Changing Whisper Model
+
+Edit `~/.config/whisper-ptt/whisper-ptt.conf`:
+
+```bash
+# For faster but less accurate transcription
+WHISPER_MODEL="$WHISPER_DIR/models/ggml-small.bin"
+
+# For better accuracy but slower processing
+WHISPER_MODEL="$WHISPER_DIR/models/ggml-large.bin"
+```
+
+Model recommendations:
+- **small**: Fast, good for testing
+- **medium**: Recommended, good balance (default)
+- **large**: Best accuracy, slower
+
+### Changing PTT Key
+
+Edit `~/.config/i3/config`:
+
+```bash
+# Use F12 instead of Mod+S
+bindsym F12 exec --no-startup-id ~/bin/whisper-ptt-start.sh
+bindsym --release F12 exec --no-startup-id ~/bin/whisper-ptt-stop.sh
+```
+
+### Adjusting Typing Speed
+
+Edit `~/.config/whisper-ptt/whisper-ptt.conf`:
+
+```bash
+# Faster typing (may miss characters in some apps)
+XDOTOOL_DELAY="10"
+
+# Slower typing (more reliable)
+XDOTOOL_DELAY="80"
+```
+
+### Custom Status Messages
+
+Edit `~/.config/whisper-ptt/whisper-ptt.conf`:
+
+```bash
+STATUS_RECORDING="🔴 REC|#ff0000"
+STATUS_PROCESSING="⚙️ AI|#00aaff"
+STATUS_TYPING="⌨️ Type|#00ff00"
+```
+
+## Troubleshooting
+
+### Microphone not working
+
+Test microphone:
+```bash
+# Record 3 seconds and play back
+arecord -d 3 test.wav && aplay test.wav
+
+# List available devices
+arecord -L
+```
+
+If using a specific device, update config:
+```bash
+AUDIO_DEVICE="hw:0,0"  # Replace with your device
+```
+
+### Transcription not working
+
+Check whisper.cpp installation:
+```bash
+cd ~/work/whisper.cpp
+./build/bin/whisper-cli -m models/ggml-medium.bin -f samples/jfk.wav
+```
+
+Verify paths in config:
+```bash
+cat ~/.config/whisper-ptt/whisper-ptt.conf
+```
+
+### CUDA not available
+
+Rebuild whisper.cpp with CUDA:
+```bash
+cd ~/work/whisper.cpp
+make clean
+make GGML_CUDA=1
+```
+
+Verify CUDA installation:
+```bash
+nvidia-smi
+nvcc --version
+```
+
+### Wrong language detected
+
+Set language explicitly in config:
+```bash
+WHISPER_LANGUAGE="en"  # English
+WHISPER_LANGUAGE="ja"  # Japanese
+WHISPER_LANGUAGE="zh"  # Chinese
+```
+
+### i3blocks status not updating
+
+Check status file:
+```bash
+cat ~/.config/i3blocks/voice_status
+```
+
+Verify i3blocks config:
+```bash
+grep -A 2 voice_status ~/.config/i3blocks/config
+```
+
+Test script manually:
+```bash
+~/.config/i3blocks/voice_status_block.sh
+```
+
+### Recording doesn't stop
+
+Kill stuck processes:
+```bash
+rm /tmp/voice_record_pid
+pkill -f "arecord.*voice_input"
+```
+
+## Advanced Usage
+
+See [examples/usage.md](examples/usage.md) for:
+- Tips for better recognition
+- Performance optimization
+- Integration with specific applications
+- Custom keybindings
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md) for:
+- System design overview
+- Process flow diagrams
+- File format specifications
+- Platform abstraction details
+
+## Project Structure
+
+```
+whisper-ptt/
+├── README.md                    # This file
+├── LICENSE                      # MIT License
+├── core/
+│   └── record_and_transcribe.sh # Cross-platform entry point (future)
+├── linux-i3/
+│   ├── whisper-ptt-start.sh     # Start recording on PTT press
+│   ├── whisper-ptt-stop.sh      # Stop, transcribe, and type
+│   ├── i3-whisper-ptt.conf      # i3 configuration template
+│   ├── voice_status_block.sh    # i3blocks status script
+│   └── voice_status.conf        # i3blocks configuration template
+├── config/
+│   └── whisper-ptt.conf.example # Configuration file template
+├── examples/
+│   ├── usage.md                 # Usage examples and tips
+│   └── screenshots/             # Screenshots (if any)
+└── docs/
+    └── architecture.md          # Technical documentation
+```
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit issues or pull requests.
+
+### Future Enhancements
+
+- [ ] Support for other Linux desktop environments (GNOME, KDE, etc.)
+- [ ] macOS support
+- [ ] Windows (WSL) support
+- [ ] Voice commands (punctuation, formatting)
+- [ ] Multiple language detection
+- [ ] Audio preprocessing (noise reduction)
+- [ ] systemd service for background operation
+
+## License
+
+MIT License - see [LICENSE](LICENSE) file for details.
+
+## Acknowledgments
+
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) - C++ implementation of OpenAI's Whisper
+- [OpenAI Whisper](https://github.com/openai/whisper) - Original Whisper model
+- i3 window manager and i3blocks for excellent Linux desktop experience
+
+## Links
+
+- **whisper.cpp**: https://github.com/ggml-org/whisper.cpp
+- **OpenAI Whisper**: https://github.com/openai/whisper
+- **i3 window manager**: https://i3wm.org/
+- **i3blocks**: https://github.com/vivien/i3blocks
+
+## Support
+
+For issues, questions, or suggestions:
+- Open an issue on GitHub
+- Check existing issues for solutions
+- See troubleshooting section above
+
+---
+
+Made with ❤️ for the i3 community
