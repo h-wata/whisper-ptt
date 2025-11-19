@@ -50,10 +50,12 @@ git clone https://github.com/ggml-org/whisper.cpp.git
 cd whisper.cpp
 
 # Build with CUDA support (recommended)
-make GGML_CUDA=1
+cmake -B build -DGGML_CUDA=1
+cmake --build build -j --config Release
 
 # Or build CPU-only version
-# make
+# cmake -B build
+# cmake --build build -j --config Release
 
 # Download a model (medium recommended for Japanese)
 bash models/download-ggml-model.sh medium
@@ -262,8 +264,9 @@ cat ~/.config/whisper-ptt/whisper-ptt.conf
 Rebuild whisper.cpp with CUDA:
 ```bash
 cd ~/work/whisper.cpp
-make clean
-make GGML_CUDA=1
+rm -rf build
+cmake -B build -DGGML_CUDA=1
+cmake --build build -j --config Release
 ```
 
 Verify CUDA installation:
