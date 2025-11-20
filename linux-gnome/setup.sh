@@ -14,8 +14,8 @@ echo "whisper-ptt GNOME Setup"
 echo "========================================="
 echo ""
 
-# Get the project directory
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Get the project directory (resolve symlinks)
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 # Check if scripts are already symlinked
