@@ -8,26 +8,29 @@
 #
 # Currently supported:
 # - Linux with i3 window manager
+# - Linux with GNOME desktop environment (X11 session)
 #
 # Future expansions:
 # - macOS
 # - Windows (WSL)
-# - Other Linux desktop environments (GNOME, KDE, etc.)
+# - Other Linux desktop environments (KDE, etc.)
+# - GNOME Wayland session support
 #
 
 # Detect OS and desktop environment
 detect_platform() {
     if [ "$(uname)" = "Linux" ]; then
-        # Check for i3 window manager
+        # Check for i3 window manager (priority over GNOME)
         if pgrep -x i3 >/dev/null; then
             echo "linux-i3"
             return 0
         fi
 
-        # Add other desktop environment detection here
-        # elif [ "$XDG_CURRENT_DESKTOP" = "GNOME" ]; then
-        #     echo "linux-gnome"
-        #     return 0
+        # Check for GNOME desktop environment
+        if [ "$XDG_CURRENT_DESKTOP" = "GNOME" ] || [ "$XDG_CURRENT_DESKTOP" = "ubuntu:GNOME" ]; then
+            echo "linux-gnome"
+            return 0
+        fi
 
         echo "linux-unknown"
         return 1
@@ -50,7 +53,7 @@ PLATFORM_STATUS=$?
 
 if [ $PLATFORM_STATUS -ne 0 ]; then
     echo "Error: Platform '$PLATFORM' is not yet supported" >&2
-    echo "Currently only Linux + i3 is implemented" >&2
+    echo "Currently supported: Linux + i3, Linux + GNOME (X11 session)" >&2
     exit 1
 fi
 

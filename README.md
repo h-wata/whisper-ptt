@@ -1,29 +1,34 @@
 # whisper-ptt
 
-Push-to-Talk voice input system using Whisper.cpp for Linux + i3 window manager.
+Push-to-Talk voice input system using Whisper.cpp for Linux desktop environments.
 
 ## Features
 
 - **Push-to-Talk (PTT)** - Press a key to record, release to transcribe
 - **GPU-accelerated** - Uses whisper.cpp with CUDA for fast transcription
-- **Real-time status** - Visual feedback in i3blocks status bar
+- **Real-time status** - Visual feedback via status bar (i3blocks) or notifications (GNOME)
 - **Auto-typing** - Recognized text is automatically typed into the active window
 - **Smart focus** - Remembers and restores the window active when PTT was pressed
-- **Modifier key handling** - Automatically clears modifier keys (like Mod) before typing
+- **Modifier key handling** - Automatically clears modifier keys before typing
+- **Multi-platform** - Supports i3 window manager and GNOME desktop environment
 - **Configurable** - Easy customization via config file
 - **Multilingual** - Supports all languages supported by OpenAI Whisper
 
 ## Demo
 
-Press and hold `Mod+S` → Speak → Release → Text appears automatically
+Press and hold your PTT key (e.g., `Super+S`) → Speak → Release → Text appears automatically
 
-Status bar shows: 🎤 Recording... → 🧠 Processing... → ✏️ Typing... → ✔️ Done
+**i3**: Status bar shows: 🎤 Recording... → 🧠 Processing... → ✏️ Typing... → ✔️ Done
+
+**GNOME**: Desktop notifications show progress
 
 ## Requirements
 
 ### System Requirements
 
-- Linux with i3 window manager
+- Linux with one of the following desktop environments:
+  - **i3 window manager** (fully supported)
+  - **GNOME** (X11 session only, Wayland support planned)
 - NVIDIA GPU (for CUDA acceleration, optional but recommended)
 - Microphone
 
@@ -35,6 +40,9 @@ sudo apt install alsa-utils ffmpeg
 
 # X11 automation
 sudo apt install xdotool
+
+# GNOME notifications (for GNOME users)
+sudo apt install libnotify-bin
 
 # Optional: CUDA support for GPU acceleration
 sudo apt install nvidia-cuda-toolkit
@@ -122,9 +130,11 @@ WHISPER_THREADS="12"
 AUDIO_DEVICE="pulse"
 ```
 
-### 4. Configure i3
+### 4. Configure your desktop environment
 
-Add keybindings to `~/.config/i3/config`:
+#### For i3 Window Manager
+
+**Step 1:** Add keybindings to `~/.config/i3/config`:
 
 ```bash
 # Push-to-Talk voice input (Mod+S)
@@ -132,12 +142,7 @@ bindsym $mod+s exec --no-startup-id ~/.local/bin/whisper-ptt-start.sh
 bindsym --release $mod+s exec --no-startup-id ~/.local/bin/whisper-ptt-stop.sh
 ```
 
-Reload i3 configuration:
-```bash
-$mod+Shift+R
-```
-
-### 5. Configure i3blocks
+**Step 2:** Configure i3blocks status bar
 
 Add status block to `~/.config/i3blocks/config`:
 
@@ -147,22 +152,54 @@ command=~/.config/i3blocks/voice_status_block.sh
 interval=1
 ```
 
-Restart i3blocks or reload i3:
+**Step 3:** Reload i3 configuration:
 ```bash
 $mod+Shift+R
 ```
+
+#### For GNOME Desktop Environment
+
+**IMPORTANT**: Make sure you're using an X11 session (not Wayland). You can check with:
+```bash
+echo $XDG_SESSION_TYPE
+# Should output: x11
+```
+
+**Step 1:** Run the setup helper script:
+```bash
+cd ~/work/whisper-ptt
+bash linux-gnome/setup.sh
+```
+
+This will guide you through setting up keyboard shortcuts in GNOME Settings.
+
+**Or configure manually:**
+
+1. Open GNOME Settings: `gnome-control-center keyboard`
+2. Scroll down and click "+ Add Custom Shortcut"
+3. Create TWO shortcuts with the SAME key:
+   - Name: "Voice PTT Start"
+     - Command: `~/.local/bin/whisper-ptt-start.sh`
+     - Shortcut: Your desired PTT key (e.g., Super+S)
+   - Name: "Voice PTT Stop"
+     - Command: `~/.local/bin/whisper-ptt-stop.sh`
+     - Shortcut: Same key as above
+
+GNOME will execute "Start" on key press and "Stop" on key release.
 
 ## Usage
 
 ### Basic Usage
 
-1. **Press and hold** `Mod+S` (or your configured PTT key)
+1. **Press and hold** your PTT key (e.g., `Super+S`)
 2. **Speak** your message into the microphone
 3. **Release** the key when done
 4. Wait for transcription to complete
 5. Text will be automatically typed into the active window
 
 ### Status Indicators
+
+#### i3 Window Manager
 
 The i3blocks status bar shows the current state:
 
@@ -174,6 +211,15 @@ The i3blocks status bar shows the current state:
 | ✏️ Typing... | Blue | Typing recognized text |
 | ✔️ Done | Green | Completed successfully |
 | Idle | White | Ready for next input |
+
+#### GNOME Desktop Environment
+
+Desktop notifications show the current state:
+- 🎤 Recording...
+- 🧠 Converting...
+- 🧠 Processing...
+- ✏️ Typing...
+- ✔️ Done
 
 ## Configuration
 
@@ -329,14 +375,25 @@ See [docs/architecture.md](docs/architecture.md) for:
 whisper-ptt/
 ├── README.md                    # This file
 ├── LICENSE                      # MIT License
+├── common/                      # Shared logic across platforms
+│   ├── load_config.sh           # Configuration file loader
+│   ├── audio.sh                 # Audio recording and conversion
+│   ├── transcribe.sh            # Whisper.cpp integration
+│   └── platform.sh              # Platform abstraction interface
 ├── core/
-│   └── record_and_transcribe.sh # Cross-platform entry point (future)
-├── linux-i3/
-│   ├── whisper-ptt-start.sh     # Start recording on PTT press
-│   ├── whisper-ptt-stop.sh      # Stop, transcribe, and type
+│   └── record_and_transcribe.sh # Platform detection and dispatcher
+├── linux-i3/                    # i3 window manager implementation
+│   ├── whisper-ptt-start.sh     # PTT start script
+│   ├── whisper-ptt-stop.sh      # PTT stop script
+│   ├── platform_impl.sh         # i3-specific platform implementation
 │   ├── i3-whisper-ptt.conf      # i3 configuration template
 │   ├── voice_status_block.sh    # i3blocks status script
 │   └── voice_status.conf        # i3blocks configuration template
+├── linux-gnome/                 # GNOME desktop implementation
+│   ├── whisper-ptt-start.sh     # PTT start script
+│   ├── whisper-ptt-stop.sh      # PTT stop script
+│   ├── platform_impl.sh         # GNOME-specific platform implementation
+│   └── setup.sh                 # GNOME keyboard shortcut setup helper
 ├── config/
 │   └── whisper-ptt.conf.example # Configuration file template
 ├── examples/
@@ -352,7 +409,10 @@ Contributions are welcome! Please feel free to submit issues or pull requests.
 
 ### Future Enhancements
 
-- [ ] Support for other Linux desktop environments (GNOME, KDE, etc.)
+- [x] Support for GNOME desktop environment (X11 session)
+- [ ] GNOME Wayland session support (ydotool/wtype integration)
+- [ ] Support for other Linux desktop environments (KDE, etc.)
+- [ ] GNOME Shell extension for persistent status indicator
 - [ ] macOS support
 - [ ] Windows (WSL) support
 - [ ] Voice commands (punctuation, formatting)
