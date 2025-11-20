@@ -1,0 +1,47 @@
+#!/bin/bash
+#
+# load_config.sh
+# Common configuration loader for whisper-ptt
+#
+# This script provides a centralized configuration loading mechanism
+# used by all platform-specific implementations.
+#
+
+load_whisper_config() {
+    CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/whisper-ptt/whisper-ptt.conf"
+
+    if [ -f "$CONFIG_FILE" ]; then
+        # shellcheck source=/dev/null
+        . "$CONFIG_FILE"
+    else
+        # Set default values if config not found
+        RAW_FILE="${RAW_FILE:-/tmp/voice_input.raw}"
+        WAV_FILE="${WAV_FILE:-/tmp/voice_input.wav}"
+        PIDFILE="${PIDFILE:-/tmp/voice_record_pid}"
+        ACTIVE_WIN_FILE="${ACTIVE_WIN_FILE:-/tmp/voice_active_window}"
+        STATUS_FILE="${STATUS_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/i3blocks/voice_status}"
+
+        # Audio settings
+        AUDIO_DEVICE="${AUDIO_DEVICE:-pulse}"
+        AUDIO_FORMAT="${AUDIO_FORMAT:-S16_LE}"
+        AUDIO_RATE="${AUDIO_RATE:-16000}"
+        AUDIO_CHANNELS="${AUDIO_CHANNELS:-1}"
+
+        # Whisper settings
+        WHISPER_DIR="${WHISPER_DIR:-$HOME/work/whisper.cpp}"
+        WHISPER_MODEL="${WHISPER_MODEL:-$WHISPER_DIR/models/ggml-medium.bin}"
+        WHISPER_LANGUAGE="${WHISPER_LANGUAGE:-ja}"
+        WHISPER_THREADS="${WHISPER_THREADS:-4}"
+
+        # Typing settings
+        XDOTOOL_DELAY="${XDOTOOL_DELAY:-40}"
+
+        # Status messages (format: "text|color")
+        STATUS_RECORDING="${STATUS_RECORDING:-🎤 Recording...|#ff4444}"
+        STATUS_CONVERTING="${STATUS_CONVERTING:-🧠 Converting...|#ffaa00}"
+        STATUS_PROCESSING="${STATUS_PROCESSING:-🧠 Processing...|#ffaa00}"
+        STATUS_TYPING="${STATUS_TYPING:-✏️ Typing...|#33aaff}"
+        STATUS_DONE="${STATUS_DONE:-✔️ Done|#44dd44}"
+        STATUS_IDLE="${STATUS_IDLE:-Idle|#ffffff}"
+    fi
+}
