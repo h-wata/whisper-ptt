@@ -71,27 +71,25 @@ For detailed whisper.cpp installation instructions, see: https://github.com/ggml
 ### 1. Clone this repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/whisper-ptt.git
+git clone https://github.com/h-wata/whisper-ptt.git
 cd whisper-ptt
 ```
 
 ### 2. Install scripts
 
-Copy scripts to a directory in your PATH (e.g., `~/bin/`):
+Create symbolic links for scripts in your PATH (e.g., `~/.local/bin/`):
 
 ```bash
 # Create bin directory if it doesn't exist
-mkdir -p ~/bin
+mkdir -p ~/.local/bin
 
-# Copy scripts
-cp linux-i3/whisper-ptt-start.sh ~/bin/
-cp linux-i3/whisper-ptt-stop.sh ~/bin/
-chmod +x ~/bin/whisper-ptt-*.sh
+# Create symbolic links for scripts
+ln -sf $(pwd)/linux-i3/whisper-ptt-start.sh ~/.local/bin/
+ln -sf $(pwd)/linux-i3/whisper-ptt-stop.sh ~/.local/bin/
 
-# Copy i3blocks script
+# Create symbolic link for i3blocks script
 mkdir -p ~/.config/i3blocks
-cp linux-i3/voice_status_block.sh ~/.config/i3blocks/
-chmod +x ~/.config/i3blocks/voice_status_block.sh
+ln -sf $(pwd)/linux-i3/voice_status_block.sh ~/.config/i3blocks/
 ```
 
 ### 3. Configure whisper-ptt
@@ -130,8 +128,8 @@ Add keybindings to `~/.config/i3/config`:
 
 ```bash
 # Push-to-Talk voice input (Mod+S)
-bindsym $mod+s exec --no-startup-id ~/bin/whisper-ptt-start.sh
-bindsym --release $mod+s exec --no-startup-id ~/bin/whisper-ptt-stop.sh
+bindsym $mod+s exec --no-startup-id ~/.local/bin/whisper-ptt-start.sh
+bindsym --release $mod+s exec --no-startup-id ~/.local/bin/whisper-ptt-stop.sh
 ```
 
 Reload i3 configuration:
@@ -202,8 +200,8 @@ Edit `~/.config/i3/config`:
 
 ```bash
 # Use F12 instead of Mod+S
-bindsym F12 exec --no-startup-id ~/bin/whisper-ptt-start.sh
-bindsym --release F12 exec --no-startup-id ~/bin/whisper-ptt-stop.sh
+bindsym F12 exec --no-startup-id ~/.local/bin/whisper-ptt-start.sh
+bindsym --release F12 exec --no-startup-id ~/.local/bin/whisper-ptt-stop.sh
 ```
 
 ### Adjusting Typing Speed
