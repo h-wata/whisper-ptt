@@ -36,6 +36,17 @@ load_whisper_config() {
         NR_NOISE_FLOOR="${NR_NOISE_FLOOR:--25}"
         NR_NORMALIZE="${NR_NORMALIZE:-1}"
 
+        # VAD (auto-stop) settings - GNOME toggle mode only
+        VAD_ENABLED="${VAD_ENABLED:-1}"
+        VAD_SILENCE_DURATION="${VAD_SILENCE_DURATION:-2.0}"
+        VAD_THRESHOLD_DB="${VAD_THRESHOLD_DB:--40}"
+        VAD_CHECK_INTERVAL="${VAD_CHECK_INTERVAL:-0.3}"
+        VAD_WINDOW_MS="${VAD_WINDOW_MS:-300}"
+        VAD_NO_SPEECH_TIMEOUT="${VAD_NO_SPEECH_TIMEOUT:-10}"
+        VAD_MAX_DURATION="${VAD_MAX_DURATION:-300}"
+        VAD_PIDFILE="${VAD_PIDFILE:-/tmp/voice_vad_pid}"
+        STOP_LOCK="${STOP_LOCK:-/tmp/voice_stop_lock}"
+
         # Whisper settings
         WHISPER_DIR="${WHISPER_DIR:-$HOME/work/whisper.cpp}"
         WHISPER_MODEL="${WHISPER_MODEL:-$WHISPER_DIR/models/ggml-medium.bin}"

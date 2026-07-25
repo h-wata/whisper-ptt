@@ -31,6 +31,21 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 # Load configuration
 load_whisper_config
 
+# Take the stop lock. The VAD watcher and a manual toggle can fire at almost
+# the same moment; mkdir is atomic, so only the first one proceeds and the
+# text is never transcribed and typed twice.
+STOP_LOCK="${STOP_LOCK:-/tmp/voice_stop_lock}"
+mkdir "$STOP_LOCK" 2>/dev/null || exit 0
+trap 'rmdir "$STOP_LOCK" 2>/dev/null' EXIT
+
+# Stop the VAD watcher if it is still running (manual toggle case)
+VAD_PIDFILE="${VAD_PIDFILE:-/tmp/voice_vad_pid}"
+if [ -f "$VAD_PIDFILE" ]; then
+    VAD_PID=$(cat "$VAD_PIDFILE" 2>/dev/null)
+    [ -n "$VAD_PID" ] && [ "$VAD_PID" != "$$" ] && kill "$VAD_PID" 2>/dev/null
+    rm -f "$VAD_PIDFILE"
+fi
+
 # Stop recording process
 stop_recording
 

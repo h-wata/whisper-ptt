@@ -66,6 +66,45 @@ NR_NORMALIZE="1"
 # AUDIO_FILTER=""
 
 # ============================================================================
+# VAD / Auto-stop Settings (GNOME toggle mode only)
+# ============================================================================
+# In toggle mode, recording stops automatically once you stop speaking.
+# You can still press the key again at any time to stop manually.
+# These settings have no effect on i3 (press-and-hold stops on key release).
+
+# Enable automatic stop on silence (1 = enabled, 0 = disabled)
+VAD_ENABLED="1"
+
+# How long silence must last before recording stops (seconds)
+# Lower = snappier, but may cut you off while you think
+VAD_SILENCE_DURATION="2.0"
+
+# Level below which audio counts as silence (dBFS)
+# Noisy room = raise toward -30, quiet room = lower toward -50
+VAD_THRESHOLD_DB="-40"
+
+# How often the audio level is measured (seconds)
+VAD_CHECK_INTERVAL="0.3"
+
+# Length of the audio slice measured each time (milliseconds)
+VAD_WINDOW_MS="300"
+
+# If nothing is ever spoken, abort recording after this many seconds
+# without transcribing (avoids whisper hallucinating on pure silence)
+# Set to 0 to disable
+VAD_NO_SPEECH_TIMEOUT="10"
+
+# Hard cap on recording length in seconds (0 to disable)
+VAD_MAX_DURATION="300"
+
+# PID file for the VAD watcher process
+VAD_PIDFILE="/tmp/voice_vad_pid"
+
+# Lock directory preventing the watcher and a manual toggle from both
+# transcribing the same recording
+STOP_LOCK="/tmp/voice_stop_lock"
+
+# ============================================================================
 # File Paths
 # ============================================================================
 

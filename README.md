@@ -208,9 +208,31 @@ This will guide you through setting up keyboard shortcuts in GNOME Settings.
 
 1. **Press** your PTT key once (e.g., `Super+S`) to start recording
 2. **Speak** your message into the microphone
-3. **Press** the same key again to stop recording
+3. Recording **stops automatically** once you stop speaking (or press the same key again to stop immediately)
 4. Wait for transcription to complete
 5. Text will be automatically typed into the active window
+
+##### Automatic Stop (VAD)
+
+In toggle mode a background watcher measures the audio level and stops
+recording after a period of silence, so you do not have to press the key a
+second time. Pressing the key still works and takes effect immediately.
+
+If nothing is spoken at all, recording is aborted after `VAD_NO_SPEECH_TIMEOUT`
+seconds without transcribing, which avoids whisper hallucinating text from
+pure silence.
+
+Tune it in `~/.config/whisper-ptt/whisper-ptt.conf`:
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `VAD_ENABLED` | `1` | Set to `0` for manual toggle only |
+| `VAD_SILENCE_DURATION` | `2.0` | Seconds of silence before stopping |
+| `VAD_THRESHOLD_DB` | `-40` | Level counted as silence (raise toward `-30` in a noisy room) |
+| `VAD_NO_SPEECH_TIMEOUT` | `10` | Abort after this long with no speech (`0` to disable) |
+| `VAD_MAX_DURATION` | `300` | Hard cap on recording length (`0` to disable) |
+
+This applies to GNOME only. On i3, recording stops when you release the key.
 
 ### Status Indicators
 

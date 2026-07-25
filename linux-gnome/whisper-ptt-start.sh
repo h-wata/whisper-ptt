@@ -26,6 +26,10 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 # Load configuration
 load_whisper_config
 
+# Clear a stop lock left behind by a stop script that was killed, which
+# would otherwise make every future stop exit immediately
+rmdir "${STOP_LOCK:-/tmp/voice_stop_lock}" 2>/dev/null
+
 # Start recording (exits silently if already recording)
 start_recording || exit 0
 
@@ -34,3 +38,18 @@ platform_get_active_window
 
 # Update status
 platform_update_status "$STATUS_RECORDING"
+
+# Start the VAD watcher so recording stops automatically once the user
+# stops speaking. Detached with setsid so it survives this script exiting.
+if [ "${VAD_ENABLED:-1}" = "1" ]; then
+    # Clean up a watcher left behind by a previous recording
+    VAD_PIDFILE="${VAD_PIDFILE:-/tmp/voice_vad_pid}"
+    if [ -f "$VAD_PIDFILE" ]; then
+        OLD_VAD_PID=$(cat "$VAD_PIDFILE" 2>/dev/null)
+        [ -n "$OLD_VAD_PID" ] && kill "$OLD_VAD_PID" 2>/dev/null
+        rm -f "$VAD_PIDFILE"
+    fi
+
+    setsid "$PROJECT_ROOT/common/vad_watcher.sh" \
+           "$SCRIPT_DIR/whisper-ptt-stop.sh" >/dev/null 2>&1 &
+fi
