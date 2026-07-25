@@ -36,6 +36,36 @@ AUDIO_RATE="16000"         # 16kHz sample rate
 AUDIO_CHANNELS="1"         # Mono
 
 # ============================================================================
+# Noise Reduction Settings (applied during RAW -> WAV conversion by ffmpeg)
+# ============================================================================
+
+# Enable noise reduction (1 = enabled, 0 = disabled)
+NOISE_REDUCTION="1"
+
+# High-pass filter cutoff in Hz (removes low rumble: AC, desk vibration)
+# Set to 0 to disable this stage
+NR_HIGHPASS="80"
+
+# Low-pass filter cutoff in Hz (removes hiss above the speech band)
+# Set to 0 to disable this stage
+NR_LOWPASS="7000"
+
+# FFT-based denoiser (afftdn)
+NR_DENOISE="1"             # 1 = enabled, 0 = disabled
+NR_DENOISE_AMOUNT="12"     # Noise reduction in dB (higher = more aggressive,
+                           # too high may distort speech; try 6-20)
+NR_NOISE_FLOOR="-25"       # Assumed noise floor in dB (quieter room = lower)
+
+# Volume normalization (dynaudnorm) so quiet speech stays audible
+NR_NORMALIZE="1"
+
+# Full override: if set, this ffmpeg -af filter chain is used as-is and all
+# NR_* settings above are ignored. Example (requires an ffmpeg build with
+# arnndn support and an RNNoise model file):
+# AUDIO_FILTER="arnndn=m=$HOME/.config/whisper-ptt/std.rnnn,dynaudnorm"
+# AUDIO_FILTER=""
+
+# ============================================================================
 # File Paths
 # ============================================================================
 

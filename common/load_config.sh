@@ -27,6 +27,15 @@ load_whisper_config() {
         AUDIO_RATE="${AUDIO_RATE:-16000}"
         AUDIO_CHANNELS="${AUDIO_CHANNELS:-1}"
 
+        # Noise reduction settings
+        NOISE_REDUCTION="${NOISE_REDUCTION:-1}"
+        NR_HIGHPASS="${NR_HIGHPASS:-80}"
+        NR_LOWPASS="${NR_LOWPASS:-7000}"
+        NR_DENOISE="${NR_DENOISE:-1}"
+        NR_DENOISE_AMOUNT="${NR_DENOISE_AMOUNT:-12}"
+        NR_NOISE_FLOOR="${NR_NOISE_FLOOR:--25}"
+        NR_NORMALIZE="${NR_NORMALIZE:-1}"
+
         # Whisper settings
         WHISPER_DIR="${WHISPER_DIR:-$HOME/work/whisper.cpp}"
         WHISPER_MODEL="${WHISPER_MODEL:-$WHISPER_DIR/models/ggml-medium.bin}"
