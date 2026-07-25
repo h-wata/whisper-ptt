@@ -91,11 +91,17 @@ Create symbolic links for scripts in your PATH (e.g., `~/.local/bin/`):
 # Create bin directory if it doesn't exist
 mkdir -p ~/.local/bin
 
-# Create symbolic links for scripts
+# For i3 Window Manager
 ln -sf $(pwd)/linux-i3/whisper-ptt-start.sh ~/.local/bin/
 ln -sf $(pwd)/linux-i3/whisper-ptt-stop.sh ~/.local/bin/
 
-# Create symbolic link for i3blocks script
+# For GNOME Desktop
+ln -sf $(pwd)/linux-gnome/whisper-ptt-toggle.sh ~/.local/bin/
+# (Optional: also create start/stop scripts if you prefer separate keys)
+ln -sf $(pwd)/linux-gnome/whisper-ptt-start.sh ~/.local/bin/
+ln -sf $(pwd)/linux-gnome/whisper-ptt-stop.sh ~/.local/bin/
+
+# Create symbolic link for i3blocks script (i3 only)
 mkdir -p ~/.config/i3blocks
 ln -sf $(pwd)/linux-i3/voice_status_block.sh ~/.config/i3blocks/
 ```
@@ -177,23 +183,32 @@ This will guide you through setting up keyboard shortcuts in GNOME Settings.
 
 1. Open GNOME Settings: `gnome-control-center keyboard`
 2. Scroll down and click "+ Add Custom Shortcut"
-3. Create TWO shortcuts with the SAME key:
-   - Name: "Voice PTT Start"
-     - Command: `~/.local/bin/whisper-ptt-start.sh`
-     - Shortcut: Your desired PTT key (e.g., Super+S)
-   - Name: "Voice PTT Stop"
-     - Command: `~/.local/bin/whisper-ptt-stop.sh`
-     - Shortcut: Same key as above
+3. Create a toggle shortcut:
+   - Name: "Voice PTT Toggle"
+   - Command: `~/.local/bin/whisper-ptt-toggle.sh`
+   - Shortcut: Your desired PTT key (e.g., Super+S)
 
-GNOME will execute "Start" on key press and "Stop" on key release.
+**Toggle mode:** Press the key once to start recording, press again to stop and transcribe.
+
+**Note:** GNOME does not allow two different shortcuts on the same key, so we use a toggle script instead of separate start/stop scripts.
 
 ## Usage
 
 ### Basic Usage
 
+#### i3 Window Manager (Press and Hold)
+
 1. **Press and hold** your PTT key (e.g., `Super+S`)
 2. **Speak** your message into the microphone
 3. **Release** the key when done
+4. Wait for transcription to complete
+5. Text will be automatically typed into the active window
+
+#### GNOME Desktop (Toggle Mode)
+
+1. **Press** your PTT key once (e.g., `Super+S`) to start recording
+2. **Speak** your message into the microphone
+3. **Press** the same key again to stop recording
 4. Wait for transcription to complete
 5. Text will be automatically typed into the active window
 
