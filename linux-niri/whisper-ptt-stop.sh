@@ -1,0 +1,64 @@
+#!/bin/bash
+#
+# whisper-ptt-stop.sh
+# Push-to-Talk voice recording stop and transcription script for Linux + niri
+#
+# This script:
+# 1. Stops the audio recording process
+# 2. Converts raw PCM to WAV format using ffmpeg
+# 3. Transcribes the audio using whisper.cpp
+# 4. Types the transcribed text into the active window using wtype
+#
+
+# Get script directory (resolve symlinks)
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+# Load common modules
+# shellcheck source=../common/load_config.sh
+. "$PROJECT_ROOT/common/load_config.sh"
+# shellcheck source=../common/audio.sh
+. "$PROJECT_ROOT/common/audio.sh"
+# shellcheck source=../common/transcribe.sh
+. "$PROJECT_ROOT/common/transcribe.sh"
+# shellcheck source=../common/platform.sh
+. "$PROJECT_ROOT/common/platform.sh"
+# shellcheck source=./platform_impl.sh
+. "$SCRIPT_DIR/platform_impl.sh"
+
+# Load configuration
+load_whisper_config
+
+# Stop recording process
+stop_recording
+
+# Exit if no recording was made
+convert_to_wav || exit 0
+
+# Update status: Converting
+platform_update_status "$STATUS_CONVERTING"
+
+# Update status: Processing
+platform_update_status "$STATUS_PROCESSING"
+
+# Run transcription
+run_transcription
+
+# Get transcribed text
+TEXT=$(get_transcribed_text)
+
+# Restore focus to the original window
+platform_restore_window_focus
+
+# Update status: Typing
+platform_update_status "$STATUS_TYPING"
+
+# Type the transcribed text
+platform_type_text "$TEXT"
+
+# Update status: Done
+platform_update_status "$STATUS_DONE"
+sleep 1
+
+# Reset to idle status
+platform_update_status "$STATUS_IDLE"
