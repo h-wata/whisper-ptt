@@ -12,6 +12,9 @@ run_transcription() {
     # Check if WAV file exists
     [ -f "$WAV_FILE" ] || return 1
 
+    # Remove the previous result so a failed run never re-types stale text
+    rm -f "${WAV_FILE}.txt"
+
     # Run whisper.cpp for speech recognition
     # -m: model file path
     # -f: input audio file
@@ -23,9 +26,7 @@ run_transcription() {
         -f "$WAV_FILE" \
         -l "$WHISPER_LANGUAGE" \
         -t "$WHISPER_THREADS" \
-        -otxt >/dev/null 2>&1
-
-    return $?
+        -otxt >/dev/null 2>&1 || { rm -f "${WAV_FILE}.txt"; return 1; }
 }
 
 # Read transcribed text from output file
